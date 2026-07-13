@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/runsagents/settlement-proof/schemas/evidence-packet.schema.json",
+  "title": "settlement-proof evidence packet",
+  "description": "Read-only evidence for a claimed payment outcome across processor, ledger, idempotency, reconciliation, and compensating-action state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "verifierMode",
+    "source",
+    "claim",
+    "evidence",
+    "verdict",
+    "halted",
+    "unverifiableReasons"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "verifierMode": { "const": "READ_ONLY" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "location", "synthetic", "observedAt"],
+      "properties": {
+        "kind": { "const": "SYSTEM_STATE_SNAPSHOT" },
+        "location": { "type": "string", "minLength": 1 },
+        "synthetic": { "type": "boolean" },
+        "observedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "claim": { "$ref": "#/$defs/paymentState" },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["processor", "ledger", "idempotency", "reconciliation", "compensatingAction"],
+      "properties": {
+        "processor": { "$ref": "#/$defs/processorEvidence" },
+        "ledger": { "$ref": "#/$defs/ledgerEvidence" },
+        "idempotency": { "$ref": "#/$defs/idempotencyEvidence" },
+        "reconciliation": { "$ref": "#/$defs/reconciliationEvidence" },
+        "compensatingAction": { "$ref": "#/$defs/compensatingActionEvidence" }
+      }
+    },
+    "verdict": { "enum": ["PROVED", "MISMATCH", "UNVERIFIABLE"] },
+    "halted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "at", "reason"],
+      "properties": {
+        "value": { "type": "boolean" },
+        "at": {
+          "type": ["string", "null"],
+          "enum": ["processor", "ledger", "idempotency", "reconciliation", null]
+        },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "unverifiableReasons": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "verificationStatus": {
+      "enum": ["PASS", "MISMATCH", "UNVERIFIABLE", "NOT_EVALUATED"]
+    },
+    "nullableString": { "type": ["string", "null"] },
+    "nullableInteger": { "type": ["integer", "null"] },
+    "paymentState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paymentId", "outcome", "amountMinor", "currency"],
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1 },
+        "outcome": { "type": "string", "minLength": 1 },
+        "amountMinor": { "type": "integer", "minimum": 0 },
+        "currency": { "type": "string", "minLength": 1 }
+      }
+    },
+    "processorEvidence": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "$ref": "#/$defs/verificationStatus" },
+        "paymentId": { "$ref": "#/$defs/nullableString" },
+        "processorTransactionId": { "$ref": "#/$defs/nullableString" },
+        "outcome": { "$ref": "#/$defs/nullableString" },
+        "amountMinor": { "$ref": "#/$defs/nullableInteger" },
+        "currency": { "$ref": "#/$defs/nullableString" }
+      }
+    },
+    "ledgerEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entryId", "paymentId", "account", "kind", "status", "amountSignedMinor", "currency"],
+      "properties": {
+        "entryId": { "$ref": "#/$defs/nullableString" },
+        "paymentId": { "$ref": "#/$defs/nullableString" },
+        "account": { "$ref": "#/$defs/nullableString" },
+        "kind": { "$ref": "#/$defs/nullableString" },
+        "status": { "$ref": "#/$defs/nullableString" },
+        "amountSignedMinor": { "$ref": "#/$defs/nullableInteger" },
+        "currency": { "$ref": "#/$defs/nullableString" }
+      }
+    },
+    "balanceInvariant": {
+      "type": ["object", "null"],
+      "required": ["balanced", "totalSignedMinor", "byKind", "amountRepresented", "currencyConsistent", "allPosted", "allReferenceClaim"],
+      "properties": {
+        "balanced": { "type": "boolean" },
+        "totalSignedMinor": { "$ref": "#/$defs/nullableInteger" },
+        "byKind": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "totalSignedMinor", "balanced"],
+            "properties": {
+              "kind": { "type": "string" },
+              "totalSignedMinor": { "type": "integer" },
+              "balanced": { "type": "boolean" }
+            }
+          }
+        },
+        "amountRepresented": { "type": "boolean" },
+        "currencyConsistent": { "type": "boolean" },
+        "allPosted": { "type": "boolean" },
+        "allReferenceClaim": { "type": "boolean" }
+      }
+    },
+    "ledgerEvidence": {
+      "type": "object",
+      "required": ["status", "entries", "balanceInvariant"],
+      "properties": {
+        "status": { "$ref": "#/$defs/verificationStatus" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/ledgerEntry" } },
+        "balanceInvariant": { "$ref": "#/$defs/balanceInvariant" }
+      }
+    },
+    "idempotencyEvidence": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "$ref": "#/$defs/verificationStatus" },
+        "key": { "$ref": "#/$defs/nullableString" },
+        "attempts": { "$ref": "#/$defs/nullableInteger" },
+        "appliedEffects": { "$ref": "#/$defs/nullableInteger" },
+        "duplicatesSuppressed": { "$ref": "#/$defs/nullableInteger" },
+        "lastResult": { "$ref": "#/$defs/nullableString" }
+      }
+    },
+    "reconciliationEvidence": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "$ref": "#/$defs/verificationStatus" },
+        "jobRunId": { "$ref": "#/$defs/nullableString" },
+        "result": { "$ref": "#/$defs/nullableString" },
+        "paymentId": { "$ref": "#/$defs/nullableString" },
+        "outcome": { "$ref": "#/$defs/nullableString" },
+        "amountMinor": { "$ref": "#/$defs/nullableInteger" },
+        "currency": { "$ref": "#/$defs/nullableString" }
+      }
+    },
+    "compensatingAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "status", "reference"],
+      "properties": {
+        "type": { "$ref": "#/$defs/nullableString" },
+        "status": { "$ref": "#/$defs/nullableString" },
+        "reference": { "$ref": "#/$defs/nullableString" }
+      }
+    },
+    "compensatingActionEvidence": {
+      "type": "object",
+      "required": ["status", "actions"],
+      "properties": {
+        "status": { "$ref": "#/$defs/verificationStatus" },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/compensatingAction" }
+        }
+      }
+    }
+  }
+}

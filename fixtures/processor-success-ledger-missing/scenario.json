@@ -1,0 +1,37 @@
+{
+  "synthetic": true,
+  "scenario": "Synthetic processor success with missing ledger entries",
+  "observedAt": "2026-07-13T12:05:00.000Z",
+  "claim": {
+    "paymentId": "pay_syn_missing_ledger_001",
+    "outcome": "SETTLED",
+    "amountMinor": 2500,
+    "currency": "USD"
+  },
+  "systems": {
+    "processor": {
+      "paymentId": "pay_syn_missing_ledger_001",
+      "processorTransactionId": "proc_syn_002",
+      "outcome": "SETTLED",
+      "amountMinor": 2500,
+      "currency": "USD"
+    },
+    "ledger": { "entries": [] },
+    "idempotency": {
+      "key": "idem_syn_missing_ledger_001",
+      "attempts": 1,
+      "appliedEffects": 1,
+      "duplicatesSuppressed": 0,
+      "lastResult": "APPLIED"
+    },
+    "reconciliation": {
+      "jobRunId": "recon_syn_002",
+      "result": "MISMATCH",
+      "paymentId": "pay_syn_missing_ledger_001",
+      "outcome": "SETTLED",
+      "amountMinor": 2500,
+      "currency": "USD"
+    },
+    "compensatingActions": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "synthetic": true,
+  "scenario": "Synthetic reversal whose reconciliation job is still pending",
+  "observedAt": "2026-07-13T12:15:00.000Z",
+  "claim": {
+    "paymentId": "pay_syn_reversal_001",
+    "outcome": "REVERSED",
+    "amountMinor": 8000,
+    "currency": "GBP"
+  },
+  "systems": {
+    "processor": {
+      "paymentId": "pay_syn_reversal_001",
+      "processorTransactionId": "proc_syn_004",
+      "outcome": "REVERSED",
+      "amountMinor": 8000,
+      "currency": "GBP"
+    },
+    "ledger": {
+      "entries": [
+        { "entryId": "le_syn_007", "paymentId": "pay_syn_reversal_001", "account": "processor_clearing", "kind": "SETTLEMENT", "status": "POSTED", "amountSignedMinor": -8000, "currency": "GBP" },
+        { "entryId": "le_syn_008", "paymentId": "pay_syn_reversal_001", "account": "merchant_payable", "kind": "SETTLEMENT", "status": "POSTED", "amountSignedMinor": 7760, "currency": "GBP" },
+        { "entryId": "le_syn_009", "paymentId": "pay_syn_reversal_001", "account": "fee_revenue", "kind": "SETTLEMENT", "status": "POSTED", "amountSignedMinor": 240, "currency": "GBP" },
+        { "entryId": "le_syn_010", "paymentId": "pay_syn_reversal_001", "account": "processor_clearing", "kind": "REVERSAL", "status": "POSTED", "amountSignedMinor": 8000, "currency": "GBP" },
+        { "entryId": "le_syn_011", "paymentId": "pay_syn_reversal_001", "account": "merchant_payable", "kind": "REVERSAL", "status": "POSTED", "amountSignedMinor": -7760, "currency": "GBP" },
+        { "entryId": "le_syn_012", "paymentId": "pay_syn_reversal_001", "account": "fee_revenue", "kind": "REVERSAL", "status": "POSTED", "amountSignedMinor": -240, "currency": "GBP" }
+      ]
+    },
+    "idempotency": {
+      "key": "idem_syn_reversal_001",
+      "attempts": 1,
+      "appliedEffects": 1,
+      "duplicatesSuppressed": 0,
+      "lastResult": "APPLIED"
+    },
+    "reconciliation": {
+      "jobRunId": "recon_syn_004",
+      "result": "PENDING",
+      "paymentId": "pay_syn_reversal_001",
+      "outcome": "REVERSED",
+      "amountMinor": 8000,
+      "currency": "GBP"
+    },
+    "compensatingActions": [
+      { "type": "REVERSAL_LEDGER_POST", "status": "COMPLETED", "reference": "comp_syn_001" }
+    ]
+  }
+}

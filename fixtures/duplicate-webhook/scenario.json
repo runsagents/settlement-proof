@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "scenario": "Synthetic duplicate webhook with one applied effect",
+  "observedAt": "2026-07-13T12:10:00.000Z",
+  "claim": {
+    "paymentId": "pay_syn_duplicate_001",
+    "outcome": "SETTLED",
+    "amountMinor": 4200,
+    "currency": "EUR"
+  },
+  "systems": {
+    "processor": {
+      "paymentId": "pay_syn_duplicate_001",
+      "processorTransactionId": "proc_syn_003",
+      "outcome": "SETTLED",
+      "amountMinor": 4200,
+      "currency": "EUR"
+    },
+    "ledger": {
+      "entries": [
+        { "entryId": "le_syn_004", "paymentId": "pay_syn_duplicate_001", "account": "processor_clearing", "kind": "SETTLEMENT", "status": "POSTED", "amountSignedMinor": -4200, "currency": "EUR" },
+        { "entryId": "le_syn_005", "paymentId": "pay_syn_duplicate_001", "account": "merchant_payable", "kind": "SETTLEMENT", "status": "POSTED", "amountSignedMinor": 4074, "currency": "EUR" },
+        { "entryId": "le_syn_006", "paymentId": "pay_syn_duplicate_001", "account": "fee_revenue", "kind": "SETTLEMENT", "status": "POSTED", "amountSignedMinor": 126, "currency": "EUR" }
+      ]
+    },
+    "idempotency": {
+      "key": "idem_syn_duplicate_001",
+      "attempts": 2,
+      "appliedEffects": 1,
+      "duplicatesSuppressed": 1,
+      "lastResult": "DUPLICATE_SUPPRESSED"
+    },
+    "reconciliation": {
+      "jobRunId": "recon_syn_003",
+      "result": "MATCHED",
+      "paymentId": "pay_syn_duplicate_001",
+      "outcome": "SETTLED",
+      "amountMinor": 4200,
+      "currency": "EUR"
+    },
+    "compensatingActions": []
+  }
+}
