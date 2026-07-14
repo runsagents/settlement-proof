@@ -1,5 +1,22 @@
 # settlement-proof
 
+| | |
+|---|---|
+| **Problem** | A processor can say settled while the ledger idempotency store or reconciliation state disagrees |
+| **Theory** | [Transaction reconciliation](https://www.moderntreasury.com/learn/what-is-transaction-reconciliation) compares records across systems to expose discrepancies |
+| **This tool** | A read-only verifier blocks payment completion until four systems of record agree |
+
+```mermaid
+flowchart LR
+  A[Payment claim] --> B[Processor state]
+  B --> C[Ledger entries]
+  C --> D[Idempotency state]
+  D --> E[Reconciliation result]
+  E --> F[Evidence packet]
+  F --> G[Proved or halted]
+```
+
+
 The payment airlock for AI agents that touch real money — by [@runsagents](https://x.com/runsagents). (Money-stakes verification; distinct from similarly named projects.)
 
 ## The processor said success. The ledger disagreed.
