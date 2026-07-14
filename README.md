@@ -199,3 +199,7 @@ node --test tests/
 This implementation was written clean-room for `settlement-proof` from the project specification and public concepts listed in [`ATTRIBUTION.md`](ATTRIBUTION.md). It extends Shakhzod's own `airlocks` doctrine to payment state. HumanLayer's 12-factor-agents work receives concept credit only: no CC BY-SA prose, code, images, examples, or distinctive expression were reused. The only verbatim third-party text is the CC0 1.0 legalcode in `LICENSE`, fetched from Creative Commons as required for the license.
 
 Your agent says the payment succeeded. settlement-proof asks the processor, ledger, idempotency store and reconciliation job — and blocks done until they agree.
+
+## Terminology & prior art
+This pattern is known in the field as [transaction reconciliation](https://www.moderntreasury.com/learn/what-is-transaction-reconciliation), related to [idempotent request handling](https://stripe.com/blog/idempotency).
+This implementation cross-checks processor, ledger, idempotency, and settlement records before accepting a payment claim.
