@@ -1,8 +1,8 @@
 import live from "./runtime.js";
 import { cases, allCases, controls, sources, readSource, withChange } from "./lib/cases.js";
 import { rules, decision } from "./lib/checks.js";
-import { evidencePanel, scenarioPanel, runPanel, evaluationPanel, tone } from "./lib/panels.js";
-import { icon, esc } from "./lib/icons.js";
+import { evidencePanel, scenarioPanel, runPanel, evaluationPanel, tone } from "./lib/panels.js?v=4cff4c6";
+import { icon, esc } from "./lib/icons.js?v=4cff4c6";
 import { usd } from "./lib/money.js";
 
 const $ = (selector) => document.querySelector(selector);

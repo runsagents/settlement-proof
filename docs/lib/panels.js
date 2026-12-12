@@ -1,6 +1,6 @@
 import { variants, sources } from "./cases.js";
 import { outcomes } from "./checks.js";
-import { icon, esc } from "./icons.js";
+import { icon, esc } from "./icons.js?v=4cff4c6";
 import { usd } from "./money.js";
 import { evaluate, expected } from "./evaluation.js";
 
