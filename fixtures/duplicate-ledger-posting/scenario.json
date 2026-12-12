@@ -1,0 +1,94 @@
+{
+  "synthetic": true,
+  "scenario": "Synthetic double posting of one payment, with distinct entry IDs and a ledger that still balances",
+  "observedAt": "2026-07-13T12:00:00.000Z",
+  "claim": {
+    "paymentId": "pay_syn_double_001",
+    "outcome": "SETTLED",
+    "amountMinor": 10000,
+    "currency": "USD"
+  },
+  "systems": {
+    "processor": {
+      "paymentId": "pay_syn_double_001",
+      "processorTransactionId": "proc_syn_001",
+      "outcome": "SETTLED",
+      "amountMinor": 10000,
+      "currency": "USD"
+    },
+    "ledger": {
+      "entries": [
+        {
+          "entryId": "le_syn_001",
+          "paymentId": "pay_syn_double_001",
+          "account": "processor_clearing",
+          "kind": "SETTLEMENT",
+          "status": "POSTED",
+          "amountSignedMinor": -10000,
+          "currency": "USD"
+        },
+        {
+          "entryId": "le_syn_002",
+          "paymentId": "pay_syn_double_001",
+          "account": "merchant_payable",
+          "kind": "SETTLEMENT",
+          "status": "POSTED",
+          "amountSignedMinor": 9700,
+          "currency": "USD"
+        },
+        {
+          "entryId": "le_syn_003",
+          "paymentId": "pay_syn_double_001",
+          "account": "fee_revenue",
+          "kind": "SETTLEMENT",
+          "status": "POSTED",
+          "amountSignedMinor": 300,
+          "currency": "USD"
+        },
+        {
+          "entryId": "le_syn_001_copy",
+          "paymentId": "pay_syn_double_001",
+          "account": "processor_clearing",
+          "kind": "SETTLEMENT",
+          "status": "POSTED",
+          "amountSignedMinor": -10000,
+          "currency": "USD"
+        },
+        {
+          "entryId": "le_syn_002_copy",
+          "paymentId": "pay_syn_double_001",
+          "account": "merchant_payable",
+          "kind": "SETTLEMENT",
+          "status": "POSTED",
+          "amountSignedMinor": 9700,
+          "currency": "USD"
+        },
+        {
+          "entryId": "le_syn_003_copy",
+          "paymentId": "pay_syn_double_001",
+          "account": "fee_revenue",
+          "kind": "SETTLEMENT",
+          "status": "POSTED",
+          "amountSignedMinor": 300,
+          "currency": "USD"
+        }
+      ]
+    },
+    "idempotency": {
+      "key": "idem_syn_double_001",
+      "attempts": 1,
+      "appliedEffects": 1,
+      "duplicatesSuppressed": 0,
+      "lastResult": "APPLIED"
+    },
+    "reconciliation": {
+      "jobRunId": "recon_syn_001",
+      "result": "MATCHED",
+      "paymentId": "pay_syn_double_001",
+      "outcome": "SETTLED",
+      "amountMinor": 10000,
+      "currency": "USD"
+    },
+    "compensatingActions": []
+  }
+}

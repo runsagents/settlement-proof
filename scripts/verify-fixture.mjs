@@ -21,6 +21,10 @@ function requiredClaim(fixture) {
     throw new Error("fixture.claim.amountMinor must be a non-negative safe integer");
   }
 
+  if (!["SETTLED", "REVERSED"].includes(claim.outcome)) {
+    throw new Error("Supported outcomes are SETTLED and REVERSED");
+  }
+
   return {
     paymentId: claim.paymentId,
     outcome: claim.outcome,
@@ -118,18 +122,26 @@ export function verifyEvidence(fixture, source = "in-memory") {
     const totalSignedMinor = numericAmounts
       ? entries.reduce((total, entry) => total + entry.amountSignedMinor, 0)
       : null;
+    // Repeating a whole set of entries keeps its net balance at zero.
+    // Compare the gross postings on each side, separately for a reversal.
     const totalsByKind = new Map();
     if (numericAmounts) {
       for (const entry of entries) {
         const key = entry.kind ?? "UNKNOWN";
-        totalsByKind.set(key, (totalsByKind.get(key) ?? 0) + entry.amountSignedMinor);
+        const sides = totalsByKind.get(key) ?? { positive: 0, negative: 0 };
+        if (entry.amountSignedMinor > 0) sides.positive += entry.amountSignedMinor;
+        else sides.negative -= entry.amountSignedMinor;
+        totalsByKind.set(key, sides);
       }
     }
-    const byKind = [...totalsByKind.entries()].map(([kind, kindTotalSignedMinor]) => ({
+    const byKind = [...totalsByKind].map(([kind, { positive, negative }]) => ({
       kind,
-      totalSignedMinor: kindTotalSignedMinor,
-      balanced: kindTotalSignedMinor === 0
+      totalSignedMinor: positive - negative,
+      balanced: positive === negative
     }));
+    const grossMatches = [...totalsByKind.values()].every(
+      ({ positive, negative }) => positive === claim.amountMinor && negative === claim.amountMinor
+    );
     const requiredKind = claim.outcome === "REVERSED" ? "REVERSAL" : "SETTLEMENT";
     const invariant = {
       balanced:
@@ -139,7 +151,7 @@ export function verifyEvidence(fixture, source = "in-memory") {
         byKind.every((group) => group.balanced),
       totalSignedMinor,
       byKind,
-      amountRepresented: entries.some(
+      amountRepresented: grossMatches && entries.some(
         (entry) =>
           entry.kind === requiredKind &&
           Number.isSafeInteger(entry.amountSignedMinor) &&
@@ -158,6 +170,30 @@ export function verifyEvidence(fixture, source = "in-memory") {
     if (!invariant.balanced) {
       packet.evidence.ledger.status = "MISMATCH";
       return mismatch(packet, "ledger", "ledger entries fail the zero-sum balance invariant");
+    }
+    const ids = new Set();
+    let missingId = false;
+    for (const { entryId, kind } of entries) {
+      if (kind !== requiredKind && !(claim.outcome === "REVERSED" && kind === "SETTLEMENT")) {
+        packet.evidence.ledger.status = "MISMATCH";
+        return mismatch(packet, "ledger", "unexpected posting type for claimed outcome");
+      }
+      if (typeof entryId !== "string" || !entryId.trim()) {
+        missingId = true;
+      } else if (ids.has(entryId)) {
+        packet.evidence.ledger.status = "MISMATCH";
+        return mismatch(packet, "ledger", "duplicate ledger entry identifier");
+      } else {
+        ids.add(entryId);
+      }
+    }
+    if (!grossMatches) {
+      packet.evidence.ledger.status = "MISMATCH";
+      return mismatch(packet, "ledger", "gross postings per type do not match the payment amount");
+    }
+    if (missingId) {
+      packet.evidence.ledger.status = "UNVERIFIABLE";
+      markUnverifiable(packet, "ledger entry identifier is unavailable");
     }
     if (!invariant.amountRepresented) {
       packet.evidence.ledger.status = "MISMATCH";

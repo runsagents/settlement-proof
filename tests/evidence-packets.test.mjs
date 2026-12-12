@@ -103,6 +103,7 @@ test("schema and every fixture are valid JSON with the v1 contract markers", asy
     "settled",
     "processor-success-ledger-missing",
     "duplicate-webhook",
+    "duplicate-ledger-posting",
     "reversal-not-reconciled"
   ]) {
     const scenario = await fixture(name);
@@ -111,7 +112,7 @@ test("schema and every fixture are valid JSON with the v1 contract markers", asy
   }
 });
 
-test("artifact layout, README convention, skill triggers, and no-placeholder rule hold", async () => {
+test("documented scenarios, skill triggers and packaged files agree", async () => {
   const requiredPaths = [
     "README.md",
     "SKILL.md",
@@ -124,34 +125,23 @@ test("artifact layout, README convention, skill triggers, and no-placeholder rul
     "fixtures/settled/scenario.json",
     "fixtures/processor-success-ledger-missing/scenario.json",
     "fixtures/duplicate-webhook/scenario.json",
+    "fixtures/duplicate-ledger-posting/scenario.json",
     "fixtures/reversal-not-reconciled/scenario.json",
     "tests/evidence-packets.test.mjs"
   ];
   await Promise.all(requiredPaths.map((path) => access(resolve(root, path))));
 
   const readme = await readFile(resolve(root, "README.md"), "utf8");
-  const headings = [
-    "## The processor said success. The ledger disagreed.",
-    "## The four systems that must agree",
-    "## Install",
-    "## One failing synthetic walkthrough",
-    "## Evidence-packet schema",
-    "## Adapter contract for real systems",
-    "## Threat model & privacy",
-    "## WHAT IT DOES NOT PROVE",
-    "## Test matrix",
-    "## Clean-room + attribution statement"
-  ];
-  let previous = -1;
-  for (const heading of headings) {
-    const current = readme.indexOf(heading);
-    assert.ok(current > previous, `${heading} must appear in convention order`);
-    previous = current;
+  // Check the public instructions and examples, independent of the prose or layout.
+  for (const path of requiredPaths.filter((file) => file.startsWith("fixtures/"))) {
+    const name = path.split("/")[1];
+    assert.ok(readme.includes(name), name + " is missing from the usage guide");
   }
-  assert.equal(
-    readme.trimEnd().split("\n").at(-1),
-    "Your agent says the payment succeeded. settlement-proof asks the processor, ledger, idempotency store and reconciliation job — and blocks done until they agree."
-  );
+  assert.ok(readme.includes("node scripts/verify-fixture.mjs fixtures/"));
+  assert.ok(readme.includes("schemas/evidence-packet.schema.json"));
+  for (const verdict of ["PROVED", "MISMATCH", "UNVERIFIABLE"]) {
+    assert.ok(readme.includes(verdict));
+  }
 
   const skill = await readFile(resolve(root, "SKILL.md"), "utf8");
   assert.match(skill, /^---\nname: settlement-proof\ndescription: .+\n---\n/);
@@ -168,4 +158,42 @@ test("artifact layout, README convention, skill triggers, and no-placeholder rul
       assert.equal(contents.includes(marker), false, `${path} contains forbidden marker ${marker}`);
     }
   }
+});
+
+test("one payment posted twice fails even when every entry ID is unique and the books balance", async () => {
+  const packet = verifyEvidence(await fixture("duplicate-ledger-posting"));
+  assert.equal(packet.evidence.ledger.balanceInvariant.balanced, true);
+  assert.equal(packet.verdict, "MISMATCH");
+  assert.equal(packet.halted.at, "ledger");
+  assert.match(packet.halted.reason, /gross/);
+});
+
+test("reusing an entry ID is a mismatch even when amounts agree", async () => {
+  const input = await fixture("settled");
+  const entries = input.systems.ledger.entries;
+  entries[1].entryId = entries[0].entryId;
+  assert.match(verifyEvidence(input).halted.reason, /duplicate ledger entry/);
+});
+
+test("a missing entry identifier prevents verification", async () => {
+  const input = await fixture("settled");
+  delete input.systems.ledger.entries[0].entryId;
+  assert.equal(verifyEvidence(input).verdict, "UNVERIFIABLE");
+});
+
+test("a full reversal has a separate amount check for each posting type", async () => {
+  const input = await fixture("reversal-not-reconciled");
+  input.systems.reconciliation.result = "MATCHED";
+  assert.equal(verifyEvidence(input).verdict, "PROVED");
+  const entries = input.systems.ledger.entries;
+  entries.push(...entries.filter(e => e.kind === "REVERSAL")
+    .map(e => ({ ...e, entryId: e.entryId + "_second" })));
+  assert.equal(verifyEvidence(input).verdict, "MISMATCH");
+});
+
+test("a settlement claim cannot include a later reversal", async () => {
+  const input = await fixture("reversal-not-reconciled");
+  input.claim.outcome = input.systems.processor.outcome = input.systems.reconciliation.outcome = "SETTLED";
+  input.systems.reconciliation.result = "MATCHED";
+  assert.equal(verifyEvidence(input).halted.at, "ledger");
 });

@@ -5,7 +5,7 @@ description: Create a read-only evidence packet that verifies a claimed payment 
 
 # settlement-proof
 
-Verify state, not an actor's success message. Treat this as a read-only airlock for payment outcome claims.
+Check the payment claim against a read-only snapshot. Only full settlements and full reversals are supported. Each posted entry needs a unique identifier. A balanced ledger can still contain a duplicate posting.
 
 ## Enforce the safety boundary
 
@@ -105,4 +105,4 @@ Supply a complete balanced ledger entry set; the single entry above demonstrates
 - Say `MISMATCH` when observed state contradicts the claim, and quote `halted.at` plus `halted.reason`.
 - Say `UNVERIFIABLE` when evidence is absent, incomplete, pending, or malformed, and quote `unverifiableReasons`.
 - Describe compensating actions only as observed state. Do not recommend or execute one as part of verification.
-- Keep the limitations in README's `WHAT IT DOES NOT PROVE` section attached to high-stakes interpretations.
+- Keep the limitations in README's `Limitations` section attached to high-stakes interpretations.

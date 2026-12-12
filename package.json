@@ -5,7 +5,8 @@
   "description": "Read-only evidence packets for payment outcome claims",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test tests/evidence-packets.test.mjs examples/airlocks/tests/airlock-check.test.mjs",
+    "demo": "node scripts/demo.mjs"
   },
   "license": "CC0-1.0",
   "engines": {
