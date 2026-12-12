@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#172030" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="Trace a merchant payout through a payment processor, fee agreement, ledger and bank record. Replay a local model and compare the results with fixed checks."
+      content="Investigate a merchant's payout across four financial records. Replay a local model and compare its findings with fixed checks."
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -18,28 +18,30 @@
     <title>Settlement Investigator</title>
   </head>
   <body>
-    <a class="skip" href="#workspace">Skip to case</a>
-    <header>
-      <a class="brand" href="#case/1048"
-        ><img width="31" height="31" src="./mark.svg" alt="" />Settlement Investigator</a
-      >
-      <nav aria-label="Workspace">
-        <a id="cases" href="#case/1048"><span data-icon="inbox"></span>Cases</a>
-        <a id="evaluation" href="#evaluation"><span data-icon="chart"></span>Evaluation</a>
-      </nav>
-      <div class="tools">
-        <span class="synthetic"><i></i>Synthetic data</span>
-        <button data-do="help" aria-label="How it works" title="How it works">
-          <span data-icon="help"></span>
-        </button>
-        <a
-          href="https://github.com/runsagents/settlement-proof"
-          aria-label="Source on GitHub"
-          title="Source on GitHub"
-          target="_blank"
-          rel="noreferrer"
-          ><span data-icon="code"></span> <span class="source">Source</span></a
+    <a class="skip" data-do="skip" href="#workspace">Skip to content</a>
+    <header class="masthead">
+      <div class="bar">
+        <a class="brand" href="#case/1048"
+          ><img width="24" height="24" src="./mark.svg" alt="" />Settlement Investigator</a
         >
+        <nav aria-label="Workspace">
+          <a id="evaluation" href="#evaluation">Evaluation</a>
+          <a
+            class="github"
+            href="https://github.com/runsagents/settlement-proof"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub <span data-icon="up"></span
+          ></a>
+          <button
+            class="help"
+            data-do="help"
+            aria-label="How it works. Synthetic data"
+            title="How it works"
+          >
+            Synthetic data <span data-icon="help"></span>
+          </button>
+        </nav>
       </div>
     </header>
     <main id="workspace" tabindex="-1"><p class="loading">Loading case records…</p></main>

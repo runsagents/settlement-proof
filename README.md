@@ -6,12 +6,12 @@ I built this experiment to see what a support team can safely tell the merchant 
 
 **[Open the investigation workspace](https://runsagents.github.io/settlement-proof/)** · [Compare the results](https://runsagents.github.io/settlement-proof/#evaluation) · [Run locally](#run-locally)
 
-[![Missing payout investigation with the sale, commission, merchant credit, bank rejection and a draft reply](examples/workspace.png)](https://runsagents.github.io/settlement-proof/)
+[![Missing payout investigation with the sale, commission, merchant credit and bank rejection](examples/workspace.png)](https://runsagents.github.io/settlement-proof/)
 
 ## Try two investigations
 
-1. [Missing payout](https://runsagents.github.io/settlement-proof/#case/1048). Select **Replay run** and inspect the bank record. Under **Test another outcome**, hide the bank record. The sale still shows as settled. The reply can no longer say why the payout is missing.
-2. [Duplicate credit](https://runsagents.github.io/settlement-proof/#case/1047). The model blamed commission. Two complete sets of postings still balanced to zero. The ledger check caught the repeated $624 credit and routed the case to a reviewer.
+1. [Missing payout](https://runsagents.github.io/settlement-proof/#case/1048). Select **Replay** to see what the model read. Under **Evidence**, expand **Bank payout**. Under **Test another outcome**, hide the bank record. The sale still shows as settled. The reply can no longer say why the payout is missing.
+2. [Duplicate credit](https://runsagents.github.io/settlement-proof/#case/1047). Open **Model run**. The model blamed commission. Two complete sets of postings still balanced to zero. The ledger check caught the repeated $624 credit and routed the case to a reviewer.
 
 The other cases cover [an incorrect fee](https://runsagents.github.io/settlement-proof/#case/1046) and [conflicting payout records](https://runsagents.github.io/settlement-proof/#case/1045). The public demo replays recorded model decisions with synthetic records. Changes rerun the checks in your browser. No sign-in, API key or real payment data is needed.
 

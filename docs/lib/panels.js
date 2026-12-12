@@ -4,7 +4,6 @@ import { icon, esc } from "./icons.js";
 import { usd } from "./money.js";
 import { evaluate, expected } from "./evaluation.js";
 
-const titles = { processor: "Sale", agreement: "Fee", ledger: "Merchant credit", bank: "Bank payout" };
 const names = {
   REJECTED: "Rejected",
   PENDING: "Pending",
@@ -14,39 +13,30 @@ const names = {
   ACCOUNT_CLOSED: "Account closed",
   BENEFICIARY_DETAILS_MISMATCH: "Beneficiary details mismatch",
 };
-const mark = (code) => (["CREDITED"].includes(code) ? "ok" : code === "REJECTED" ? "bad" : "warn");
-function evidenceState(key, records, result) {
-  if (!result) return "waiting";
-  if (key === "bank" && records.bank?.status === "REJECTED") return "bad";
-  if (key === "bank" && records.bank?.status === "PENDING") return "warn";
-  return result.focus === key ? mark(result.code) : "ok";
-}
-export const statusIcon = (code) =>
-  ({ CREDITED: "check", REJECTED: "block", PENDING: "clock", ASK: "help" })[code] ?? "alert";
+
+export const tone = (code) => (code === "CREDITED" ? "ok" : code === "REJECTED" ? "bad" : "warn");
+
 function summary(key, records, result) {
   const r = records[key];
-  if (!r) return "Unavailable";
-  if (key === "processor") return usd(r.gross);
-  if (key === "agreement") return result.expected ? "−" + usd(result.expected.fee) : r.feeBps / 100 + "%";
-  if (key === "ledger") {
-    const credits = r.lines.filter((x) => x.account === "merchant_payable");
-    return (credits.length === 2 ? "2 × " : "") + usd(credits[0].amountSignedMinor);
+  if (!r) return ["Bank payout", "Unavailable"];
+  switch (key) {
+    case "processor":
+      return ["Sale settled", usd(r.gross)];
+    case "agreement":
+      return [
+        "Commission · " + r.feeBps / 100 + "%",
+        result.expected ? "−" + usd(result.expected.fee) : "Unknown",
+      ];
+    case "ledger": {
+      const credits = r.lines.filter((line) => line.account === "merchant_payable");
+      return [
+        "Merchant credit",
+        (credits.length > 1 ? credits.length + " × " : "") + usd(credits[0].amountSignedMinor),
+      ];
+    }
+    case "bank":
+      return ["Bank payout", names[r.status] ?? "Unknown"];
   }
-  return names[r.status] ?? "Unknown";
-}
-
-export function tracePanel(records, result, active, running) {
-  return `<section class="trace" aria-label="Payment trace">${Object.keys(sources)
-    .map((key) => {
-      const state = !Object.hasOwn(records, key) ? "waiting" : evidenceState(key, records, result);
-      const flag = ["bad", "warn"].includes(state);
-      return `<button class="node ${state} ${key === active ? "focus" : ""}" data-do="source" data-key="${key}"
-        ${running || !Object.hasOwn(records, key) ? "disabled" : ""} aria-label="Inspect ${sources[key]}">
-        <span class="circle">${icon(key, 20)}${state === "waiting" ? "" : `<i>${icon(flag ? "alert" : "check", 10)}</i>`}</span>
-        <span>${titles[key]}</span><strong>${state === "waiting" ? "…" : summary(key, records, result ?? {})}</strong>
-      </button>`;
-    })
-    .join("")}</section>`;
 }
 
 function evidenceData(key, r) {
@@ -90,103 +80,93 @@ function evidenceData(key, r) {
       ];
   }
 }
-export function evidencePanel({ records, result, active, ticket, change, running }) {
-  const order = Object.keys(records);
-  const clickable = ticket.order && !running;
-  const showVariants = variants[ticket.id] || (ticket.order && ticket.id !== "1041");
-  return `<aside class="evidence" id="evidence" aria-label="Evidence">
-    <div class="sectionhead"><h2>Evidence</h2><span class="mono">${Object.values(records).filter(Boolean).length} / 4 sources</span></div>
-    <div class="stack">${Object.keys(sources)
-      .map((key) => {
-        const loaded = order.includes(key),
-          expanded = key === active && loaded;
-        const r = records[key],
-          status = evidenceState(key, records, result);
-        const headline = !loaded
-          ? running
-            ? "Waiting"
-            : "No reference"
-          : !r
-            ? "Unavailable"
-            : {
-                processor: "Settled",
-                ledger: r.status === "POSTED" ? r.lines?.length + " entries" : "",
-                agreement: "Signed terms",
-                bank: names[r.status],
-              }[key];
-        return `<section class="source-row ${expanded ? "open" : ""}">
-        <button class="source-button" data-do="expand" data-key="${key}" aria-expanded="${expanded}" ${!loaded || running ? "disabled" : ""}>
-          <span class="badge-icon ${loaded && !running ? status : ""}">${icon(key, 18)}</span>
-          <span class="row-title">${sources[key]}<small>${headline}${r ? " · " + r.id : ""}</small></span>${icon("down", 15)}
-        </button>
-        ${
-          expanded
-            ? `<div class="facts"><dl>${evidenceData(key, r)
-                .map(
-                  ([label, value]) =>
-                    `<div><dt>${label}</dt><dd class="${label === "Status" ? status : ""}">${esc(value)}</dd></div>`,
-                )
-                .join("")}</dl>
-          ${r ? `<button data-do="raw" data-key="${key}" class="textbtn">${icon("code", 14)} View record</button>` : ""}</div>`
-            : ""
-        }
-      </section>`;
-      })
-      .join("")}</div>
-    ${
-      showVariants
-        ? `<div class="scenario">
-      <label for="change">${icon("sliders", 16)} Test another outcome</label>
-      <select id="change" ${running ? "disabled" : ""}>
-        ${[
-          ["", "Original records"],
-          ...(variants[ticket.id] ? [["variant", variants[ticket.id][0]]] : []),
-          ...(clickable && ticket.id !== "1043"
-            ? [
-                ["missing", "Hide the bank record"],
-                ...(ticket.id === "1048" ? [["split", "Swap the credit and fee"]] : []),
-              ]
-            : []),
-        ]
-          .map(
-            ([id, label]) => `<option value="${id}" ${change === id ? "selected" : ""}>${label}</option>`,
-          )
-          .join("")}
-      </select>
-      ${change ? `<button class="textbtn" data-do="reset">${icon("reset", 14)} Restore original</button>` : ""}
-    </div>`
-        : ""
-    }
-    </aside>`;
+
+export function evidencePanel({ records, result, active, ticket }) {
+  if (!ticket.order)
+    return '<p class="empty">The model needs an order number to check the payment records.</p>';
+  return `<section class="records" aria-label="Payment evidence">${Object.keys(sources)
+    .map((key) => {
+      const record = records[key];
+      const [label, value] = summary(key, records, result);
+      const open = active === key;
+      const source = key === "bank" ? (record?.transferId ?? "No record") : sources[key];
+      const colour = key === result.focus ? tone(result.code) : "";
+      return `<div class="record">
+       <button class="record-line" data-do="expand" data-key="${key}" aria-expanded="${open}" aria-controls="record-${key}">
+         <span>${label}</span><span class="origin">${esc(source)}</span>
+         <span class="amount ${colour}">${esc(value)}</span>${icon("down", 14)}
+       </button>
+       <div class="record-info" id="record-${key}" ${open ? "" : "hidden"}>
+         ${
+           open
+             ? `<dl>${evidenceData(key, record)
+                 .map(([name, val]) => `<div><dt>${name}</dt><dd>${esc(val)}</dd></div>`)
+                 .join("")}</dl>
+           ${record ? `<button class="link" data-do="raw" data-key="${key}">View record ${icon("code", 14)}</button>` : ""}`
+             : ""
+         }
+       </div>
+    </div>`;
+    })
+    .join("")}</section>`;
 }
 
-export function resultPanel(result, run, change) {
-  const { code, title, description } = result;
-  const changed = !change && run && run.suggestion !== code;
-  return `<section class="finding ${mark(code)}"><span>${icon(statusIcon(code), 21)}</span>
-      <div><h2>${title}</h2><p>${esc(description)}</p>
-      ${changed ? `<button class="textbtn" data-do="run">Model suggested “${outcomes[run.suggestion][0]}” ${icon("more", 12)}</button>` : ""}</div>
-    </section>`;
+export function scenarioOptions(original) {
+  const ticket = original.ticket;
+  return [
+    ...(variants[ticket.id] ? [["variant", variants[ticket.id][0]]] : []),
+    ...(ticket.order && original.records.bank ? [["missing", "Hide the bank record"]] : []),
+    ...(ticket.id === "1048" ? [["split", "Swap the credit and fee"]] : []),
+  ];
 }
 
-export function runPanel(run) {
+export function scenarioPanel(original, change) {
+  const options = scenarioOptions(original);
+  if (!options.length) return "";
+  return `<div class="experiment">
+     <label class="select-action">
+       <span>${change ? options.find(([key]) => key === change)[1] : "Test another outcome"}</span> ${icon("down", 14)}
+       <select id="change" aria-label="Test another outcome">
+         ${[["", "Original records"], ...options]
+           .map(
+             ([key, label]) =>
+               `<option value="${key}" ${key === change ? "selected" : ""}>${label}</option>`,
+           )
+           .join("")}
+       </select>
+     </label>
+     ${change ? '<button class="link" data-do="reset">Restore original</button>' : ""}
+  </div>`;
+}
+
+export function runPanel(run, records, result, isRecorded) {
   const rows = run.steps
-    .map(
-      (step, i) => `<div class="log-row"><span class="mono">0${i + 1}</span>
-    <span>${sources[step.action] ?? "Proposed finding"}<small>${sources[step.action] ? "Read record" : outcomes[step.action][0]}</small></span>
-    <span class="mono">${step.ms} ms</span></div>`,
-    )
+    .map(({ action, ms }, i) => {
+      const source = sources[action];
+      const value = source
+        ? summary(action, records, result)
+            .filter((part) => part !== source)
+            .join(" · ")
+        : run.suggestion === run.verified
+          ? "Confirmed"
+          : "Overruled";
+      return `<div class="log-row"><span class="mono">${String(i + 1).padStart(2, "0")}</span>
+      <span>${source ?? "Model proposal"}<small>${esc(value)}</small></span>
+      <span class="mono">${ms} ms</span></div>`;
+    })
     .join("");
-  return `<p class="detail">${esc(run.model)} · ${run.durationMs} ms · ${run.steps.reduce((n, s) => n + s.tokensIn + s.tokensOut, 0)} tokens</p>
+  const tokens = run.steps.reduce((n, s) => n + s.tokensIn + s.tokensOut, 0);
+  const proposal = outcomes[run.suggestion][0];
+  const comparison =
+    run.verified === run.suggestion
+      ? `The model and the payment checks agree on “${proposal}”.`
+      : `The model suggested <strong>“${proposal}”</strong>. The payment checks overruled it.`;
+  return `<p class="comparison">${comparison}</p>
     <div class="log">${rows}</div>
-    <h3>Verified finding</h3><p>${outcomes[run.verified][0]}. ${
-      run.verified === run.suggestion
-        ? "The independent checks agree with the model."
-        : "The independent checks overruled the model. The draft uses the verified finding."
-    }</p>`;
+    <p class="detail">${isRecorded ? "Recorded" : "Live"} · ${esc(run.model)} · ${run.durationMs} ms · ${tokens} tokens</p>`;
 }
 
-export function evaluationPanel(report, items) {
+export function evaluationPanel(report, items, section) {
   const stats = evaluate(report.runs);
   const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString("en-US");
   const counts = [
@@ -197,30 +177,47 @@ export function evaluationPanel(report, items) {
     ["Mean model calls", "modelCalls"],
     ["Mean tokens", "meanTokens"],
   ];
-  return `<article class="evaluation">
-    <div class="kicker">LOCAL RUN · ${esc(report.recorded.slice(0, 10))}</div><h1>Model evaluation</h1>
-    <p>${esc(report.model)} identified ${stats.model.correct} of ${items.length} cases correctly. The fixed checks correctly identified ${stats.rules.correct}. Changing the order of the checks did not improve accuracy on this set.</p>
-    <div class="tablewrap"><table><thead><tr><th>Eight synthetic cases</th><th>Rules only</th><th>Model only</th><th>Model + checks</th></tr></thead>
+  const columns = ["Rules only", "Model only", "Model + checks"];
+  const row = (name, values) =>
+    `<tr><th scope="row">${name}</th>${values.map((v, i) => `<td data-label="${columns[i]}">${v}</td>`).join("")}</tr>`;
+  const metrics = `<table class="metrics"><thead><tr><th>Measure</th>${columns.map((v) => `<th>${v}</th>`).join("")}</tr></thead>
     <tbody>${counts
-      .map(
-        ([label, key, suffix = ""]) =>
-          `<tr><td>${label}</td>${Object.values(stats)
-            .map((col) => `<td>${fmt(col[key])}${suffix}</td>`)
-            .join("")}</tr>`,
+      .map(([label, key, suffix = ""]) =>
+        row(
+          label,
+          Object.values(stats).map((col) => fmt(col[key]) + suffix),
+        ),
       )
       .join("")}
-    <tr><td>Paid API fees</td><td>$0</td><td>$0</td><td>$0</td></tr></tbody></table></div>
-    <h2>Case breakdown</h2><div class="tablewrap"><table><thead><tr><th>Open case</th><th>Expected</th><th>Model proposal</th><th>After checks</th></tr></thead><tbody>
+    ${row("Paid API fees", ["$0", "$0", "$0"])}</tbody></table>`;
+  const breakdown = `<table class="breakdown"><thead><tr><th>Merchant</th><th>Model proposal</th><th>After checks</th></tr></thead><tbody>
     ${items
       .map(({ ticket: t }) => {
         const run = report.runs.find((r) => r.id === t.id);
-        return `<tr><td><a href="#case/${t.id}">${esc(t.merchant)} ${icon("up", 12)}</a></td><td>${outcomes[expected[t.id]][0]}</td>
-        <td class="${run.suggestion === expected[t.id] ? "ok" : "bad"}">${outcomes[run.suggestion][0]}</td><td>${outcomes[run.verified][0]}</td></tr>`;
+        return `<tr><th scope="row"><a href="#case/${t.id}">${esc(t.merchant)} ${icon("more", 12)}</a></th>
+        <td data-label="Model" class="${run.suggestion === expected[t.id] ? "" : "bad"}">${outcomes[run.suggestion][0]}</td>
+        <td data-label="Checked">${outcomes[run.verified][0]}${run.verified === expected[t.id] ? "" : ` (expected ${outcomes[expected[t.id]][0]})`}</td></tr>`;
       })
-      .join("")}</tbody></table></div>
-    <h2>How to read the results</h2>
-    <p>One local run on eight hand-written examples, including four controls. The model reads only the question, order reference and requested records. The expected labels stay outside the prompt.</p>
-    <p>“Model only” scores its proposal. “Model + checks” uses the same decision function as “Rules only”. A false confirmation claims a bank credit without support. An unnecessary escalation routes a routine case to operations. Timing covers local processing, including the final check for the model run. It excludes human review. Local compute costs are excluded.</p>
-    <p>These cases test specific failures. They cannot establish accuracy on real payments. <a href="https://github.com/runsagents/settlement-proof#reproduce-the-run" target="_blank" rel="noreferrer">Reproduce the run ${icon("up", 13)}</a></p>
-    </article>`;
+      .join("")}</tbody></table>`;
+  const method = `<div class="prose">
+    <p>We tested ${esc(report.model)} on ${esc(report.recorded.slice(0, 10))} with four merchant enquiries and four controls. The model saw the question, order reference and requested records. We kept the expected answers out of its input.</p>
+    <p>The model chose the order of the reads and suggested a finding. The final decision used the same checks as the rules-only run. A false confirmation claims a bank credit without evidence. An unnecessary escalation sends a routine case to operations.</p>
+    <p>Time covers local processing. The model and checked results share one timed run. Figures exclude human review time and local computing costs. Eight synthetic examples cannot predict performance on real payments.</p>
+    <a href="https://github.com/runsagents/settlement-proof#reproduce-the-run" target="_blank" rel="noreferrer">Reproduce the run ${icon("up", 14)}</a>
+  </div>`;
+  return `<article class="evaluation">
+    <h1>Model evaluation</h1>
+    <p class="intro">On eight synthetic cases, the model got <strong>${stats.model.correct} of 8</strong> right. The rules got <strong>${stats.rules.correct} of 8</strong> right. The rules determine the draft reply.</p>
+    <div class="tabs">${[
+      ["cases", "Case results"],
+      ["metrics", "Metrics"],
+      ["method", "Method"],
+    ]
+      .map(
+        ([key, label]) =>
+          `<button data-do="evaluation" data-key="${key}" aria-pressed="${section === key}">${label}</button>`,
+      )
+      .join("")}</div>
+    ${{ cases: breakdown, metrics, method }[section]}
+  </article>`;
 }
