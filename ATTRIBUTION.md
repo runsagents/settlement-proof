@@ -9,3 +9,5 @@
 | Creative Commons, CC0 1.0 Universal legalcode | https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt | Full legal text for the project's public-domain dedication | Stored as `LICENSE` without substantive alteration | Verbatim legalcode reuse | CC0 1.0 Universal |
 
 No claim is made that this project or its synthetic fixtures have been tested in a production payment environment.
+
+The investigation replay records decisions from [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) run with [llama.cpp](https://github.com/ggml-org/llama.cpp). The model weights and inference server are separate downloads. See [reproduction details](MODEL.md).

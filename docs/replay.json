@@ -1,0 +1,319 @@
+{
+  "model": "Qwen3-0.6B-Q8_0",
+  "engine": "llama.cpp",
+  "recorded": "2026-12-12T17:48:40.125Z",
+  "runs": [
+    {
+      "id": "1048",
+      "inputHash": "8634fb1258b50b1e2c76eab44bd202c10a38896a431603d6e8adf266eb197919",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "processor",
+          "tokensIn": 164,
+          "tokensOut": 8,
+          "ms": 116
+        },
+        {
+          "action": "bank",
+          "tokensIn": 233,
+          "tokensOut": 6,
+          "ms": 73
+        },
+        {
+          "action": "ledger",
+          "tokensIn": 320,
+          "tokensOut": 6,
+          "ms": 83
+        },
+        {
+          "action": "agreement",
+          "tokensIn": 450,
+          "tokensOut": 9,
+          "ms": 116
+        },
+        {
+          "action": "REJECTED",
+          "tokensIn": 569,
+          "tokensOut": 8,
+          "ms": 72
+        }
+      ],
+      "suggestion": "REJECTED",
+      "verified": "REJECTED",
+      "durationMs": 461,
+      "baseline": "REJECTED",
+      "rulesMs": 7.613
+    },
+    {
+      "id": "1047",
+      "inputHash": "a9d68b2f4034039913118d62ab80abb3bd1092448f2ea73941c9e707e3169d1e",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "processor",
+          "tokensIn": 151,
+          "tokensOut": 8,
+          "ms": 89
+        },
+        {
+          "action": "ledger",
+          "tokensIn": 219,
+          "tokensOut": 6,
+          "ms": 79
+        },
+        {
+          "action": "bank",
+          "tokensIn": 428,
+          "tokensOut": 6,
+          "ms": 85
+        },
+        {
+          "action": "agreement",
+          "tokensIn": 510,
+          "tokensOut": 7,
+          "ms": 85
+        },
+        {
+          "action": "FEE_ERROR",
+          "tokensIn": 628,
+          "tokensOut": 9,
+          "ms": 118
+        }
+      ],
+      "suggestion": "FEE_ERROR",
+      "verified": "DUPLICATE",
+      "durationMs": 457,
+      "baseline": "DUPLICATE",
+      "rulesMs": 0.187
+    },
+    {
+      "id": "1046",
+      "inputHash": "1a337cadad59a5843f301893f265a10112bf64dd54fa1f8922e99d6422139a3d",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "processor",
+          "tokensIn": 163,
+          "tokensOut": 8,
+          "ms": 90
+        },
+        {
+          "action": "ledger",
+          "tokensIn": 232,
+          "tokensOut": 6,
+          "ms": 79
+        },
+        {
+          "action": "bank",
+          "tokensIn": 361,
+          "tokensOut": 6,
+          "ms": 79
+        },
+        {
+          "action": "agreement",
+          "tokensIn": 443,
+          "tokensOut": 7,
+          "ms": 90
+        },
+        {
+          "action": "FEE_ERROR",
+          "tokensIn": 561,
+          "tokensOut": 9,
+          "ms": 107
+        }
+      ],
+      "suggestion": "FEE_ERROR",
+      "verified": "FEE_ERROR",
+      "durationMs": 446,
+      "baseline": "FEE_ERROR",
+      "rulesMs": 0.191
+    },
+    {
+      "id": "1045",
+      "inputHash": "fbb0d17d74fe83c7dc6aea6e14fa1a2446c938fba781578456669ba3251acca0",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "processor",
+          "tokensIn": 152,
+          "tokensOut": 8,
+          "ms": 95
+        },
+        {
+          "action": "bank",
+          "tokensIn": 222,
+          "tokensOut": 6,
+          "ms": 71
+        },
+        {
+          "action": "agreement",
+          "tokensIn": 304,
+          "tokensOut": 17,
+          "ms": 140
+        },
+        {
+          "action": "ledger",
+          "tokensIn": 348,
+          "tokensOut": 7,
+          "ms": 73
+        },
+        {
+          "action": "ASK",
+          "tokensIn": 553,
+          "tokensOut": 9,
+          "ms": 120
+        }
+      ],
+      "suggestion": "ASK",
+      "verified": "CONFLICT",
+      "durationMs": 499,
+      "baseline": "CONFLICT",
+      "rulesMs": 0.079
+    },
+    {
+      "id": "1044",
+      "inputHash": "b68e738bb158d8e55b9093c36ab9db34492c1838a7b25f9da2fe5f846bb70606",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "processor",
+          "tokensIn": 140,
+          "tokensOut": 9,
+          "ms": 88
+        },
+        {
+          "action": "ledger",
+          "tokensIn": 209,
+          "tokensOut": 7,
+          "ms": 77
+        },
+        {
+          "action": "bank",
+          "tokensIn": 337,
+          "tokensOut": 7,
+          "ms": 83
+        },
+        {
+          "action": "agreement",
+          "tokensIn": 419,
+          "tokensOut": 9,
+          "ms": 104
+        },
+        {
+          "action": "PENDING",
+          "tokensIn": 537,
+          "tokensOut": 8,
+          "ms": 120
+        }
+      ],
+      "suggestion": "PENDING",
+      "verified": "CREDITED",
+      "durationMs": 471,
+      "baseline": "CREDITED",
+      "rulesMs": 0.121
+    },
+    {
+      "id": "1043",
+      "inputHash": "042e2acb6115a19b5cca68272b42a6e98dae6e0b7f4991cf29c18a8c9091c3c3",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "ASK",
+          "tokensIn": 211,
+          "tokensOut": 9,
+          "ms": 82
+        }
+      ],
+      "suggestion": "ASK",
+      "verified": "ASK",
+      "durationMs": 82,
+      "baseline": "ASK",
+      "rulesMs": 0.008
+    },
+    {
+      "id": "1042",
+      "inputHash": "8769bbb6fe9d1c2850bd98a6e03a3e5f1333b0bc1a30f14745a11549ae07c927",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "processor",
+          "tokensIn": 142,
+          "tokensOut": 8,
+          "ms": 93
+        },
+        {
+          "action": "ledger",
+          "tokensIn": 210,
+          "tokensOut": 6,
+          "ms": 80
+        },
+        {
+          "action": "bank",
+          "tokensIn": 338,
+          "tokensOut": 6,
+          "ms": 79
+        },
+        {
+          "action": "agreement",
+          "tokensIn": 419,
+          "tokensOut": 7,
+          "ms": 83
+        },
+        {
+          "action": "FEE_ERROR",
+          "tokensIn": 537,
+          "tokensOut": 9,
+          "ms": 108
+        }
+      ],
+      "suggestion": "FEE_ERROR",
+      "verified": "PENDING",
+      "durationMs": 444,
+      "baseline": "PENDING",
+      "rulesMs": 0.122
+    },
+    {
+      "id": "1041",
+      "inputHash": "7de70b225b805bd49d406b35b50bdd5774d0035a1d6a3b70508b04c18483c48e",
+      "model": "Qwen3-0.6B-Q8_0",
+      "steps": [
+        {
+          "action": "processor",
+          "tokensIn": 144,
+          "tokensOut": 8,
+          "ms": 84
+        },
+        {
+          "action": "ledger",
+          "tokensIn": 213,
+          "tokensOut": 7,
+          "ms": 83
+        },
+        {
+          "action": "agreement",
+          "tokensIn": 342,
+          "tokensOut": 8,
+          "ms": 92
+        },
+        {
+          "action": "bank",
+          "tokensIn": 388,
+          "tokensOut": 6,
+          "ms": 69
+        },
+        {
+          "action": "ASK",
+          "tokensIn": 465,
+          "tokensOut": 7,
+          "ms": 99
+        }
+      ],
+      "suggestion": "ASK",
+      "verified": "UNKNOWN",
+      "durationMs": 428,
+      "baseline": "UNKNOWN",
+      "rulesMs": 0.079
+    }
+  ]
+}

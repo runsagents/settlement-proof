@@ -5,7 +5,7 @@ description: Create a read-only evidence packet that verifies a claimed payment 
 
 # settlement-proof
 
-Check the payment claim against a read-only snapshot. Only full settlements and full reversals are supported. Each posted entry needs a unique identifier. A balanced ledger can still contain a duplicate posting.
+Check the payment claim against a read-only snapshot. Only full settlements and full reversals are supported. Each posted entry needs a unique identifier. A balanced ledger can still contain a duplicate posting. Read the applicable agreement independently. Supply its percentage fee as integer basis points in `systems.agreement.feeBps`. A 3% fee is 300 basis points. Never infer it from the postings being checked.
 
 ## Enforce the safety boundary
 
@@ -57,6 +57,7 @@ Map adapters to this minimum contract:
     "currency": "USD"
   },
   "systems": {
+    "agreement": { "feeBps": 300 },
     "processor": {
       "paymentId": "opaque-payment-id",
       "processorTransactionId": "opaque-processor-id",

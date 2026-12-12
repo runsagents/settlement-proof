@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#172030" />
+    <meta
+      name="description"
+      content="Trace a merchant payout through a payment processor, fee agreement, ledger and bank record. Replay a local model and compare the results with fixed checks."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./layout.css" />
+    <title>Settlement Investigator</title>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to case</a>
+    <header>
+      <a class="brand" href="#case/1048"
+        ><img width="31" height="31" src="./mark.svg" alt="" />Settlement Investigator</a
+      >
+      <nav aria-label="Workspace">
+        <a id="cases" href="#case/1048"><span data-icon="inbox"></span>Cases</a>
+        <a id="evaluation" href="#evaluation"><span data-icon="chart"></span>Evaluation</a>
+      </nav>
+      <div class="tools">
+        <span class="synthetic"><i></i>Synthetic data</span>
+        <button data-do="help" aria-label="How it works" title="How it works">
+          <span data-icon="help"></span>
+        </button>
+        <a
+          href="https://github.com/runsagents/settlement-proof"
+          aria-label="Source on GitHub"
+          title="Source on GitHub"
+          target="_blank"
+          rel="noreferrer"
+          ><span data-icon="code"></span> <span class="source">Source</span></a
+        >
+      </div>
+    </header>
+    <main id="workspace" tabindex="-1"><p class="loading">Loading case records…</p></main>
+    <dialog aria-labelledby="modal-title" id="modal"></dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <noscript
+      >This workspace needs JavaScript. The case data and test results are also in the repository.</noscript
+    >
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

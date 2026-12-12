@@ -25,6 +25,7 @@ const snapshot = {
   observedAt: new Date().toISOString(),
   claim: { paymentId, outcome, amountMinor, currency },
   systems: {
+    agreement: { feeBps: await readContractRateAtSale(paymentId) },
     processor: await readProcessor(paymentId),
     ledger: { entries: await readLedgerEntries(paymentId) },
     idempotency: await readIdempotencyState(idempotencyKey),
@@ -38,6 +39,7 @@ Adapters must:
 
 - expose read-only methods; do not pass mutation-capable clients to the verification step;
 - return processor and reconciliation fields as `paymentId`, `outcome`, `amountMinor`, and `currency`;
+- use a fee rate from the applicable merchant agreement, in integer basis points from 0 to 9999. The verifier rounds the fee to the nearest minor unit, with half units rounded up. It expects one clearing entry, one merchant payable and one fee per posting type. A missing rate prevents a positive verdict.
 - return ledger entries as `entryId`, `paymentId`, `account`, `kind`, `status`, `amountSignedMinor`, and `currency`;
 - return idempotency fields as `key`, `attempts`, `appliedEffects`, `duplicatesSuppressed`, and `lastResult`;
 - return reconciliation `result` as `MATCHED`, `MISMATCH`, `PENDING`, or `NOT_RUN`;
@@ -53,7 +55,7 @@ node scripts/verify-fixture.mjs /protected/path/payment-state-snapshot.json
 
 ## Threat model & privacy
 
-The verifier assumes the snapshot is an honest, sufficiently fresh rendering of the four systems. It detects cross-system disagreement, missing evidence, unbalanced ledger entries, duplicate applied effects, and incomplete reconciliation. It fails closed when evidence is missing and fails fast when evidence contradicts the claim.
+The verifier assumes the snapshot is an honest, sufficiently fresh rendering of the supplied sources. It detects cross-system disagreement, missing evidence, unbalanced ledger entries, duplicate applied effects, and incomplete reconciliation. It fails closed when evidence is missing and fails fast when evidence contradicts the claim.
 
 The verifier does not authenticate a snapshot, defeat a compromised adapter, establish database isolation, or protect against all sources colluding on the same false state. Operators should query independently authorized read replicas or APIs, include stable source record IDs, record observation time, and protect packet integrity in their own audit system.
 

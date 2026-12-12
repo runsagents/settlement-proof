@@ -9,6 +9,7 @@
     "currency": "USD"
   },
   "systems": {
+    "agreement": { "feeBps": 300 },
     "processor": {
       "paymentId": "pay_syn_missing_ledger_001",
       "processorTransactionId": "proc_syn_002",

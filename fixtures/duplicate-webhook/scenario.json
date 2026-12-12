@@ -9,6 +9,7 @@
     "currency": "EUR"
   },
   "systems": {
+    "agreement": { "feeBps": 300 },
     "processor": {
       "paymentId": "pay_syn_duplicate_001",
       "processorTransactionId": "proc_syn_003",

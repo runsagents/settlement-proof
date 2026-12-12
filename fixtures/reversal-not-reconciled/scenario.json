@@ -9,6 +9,7 @@
     "currency": "GBP"
   },
   "systems": {
+    "agreement": { "feeBps": 300 },
     "processor": {
       "paymentId": "pay_syn_reversal_001",
       "processorTransactionId": "proc_syn_004",

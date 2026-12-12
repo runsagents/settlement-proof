@@ -3,6 +3,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { allocation, matchesPosting } from "../docs/lib/money.js";
 
 const NOT_EVALUATED = Object.freeze({ status: "NOT_EVALUATED" });
 
@@ -194,6 +195,16 @@ export function verifyEvidence(fixture, source = "in-memory") {
     if (missingId) {
       packet.evidence.ledger.status = "UNVERIFIABLE";
       markUnverifiable(packet, "ledger entry identifier is unavailable");
+    }
+    const expected = allocation(claim.amountMinor, fixture.systems?.agreement?.feeBps);
+    if (!expected) {
+      packet.evidence.ledger.status = "UNVERIFIABLE";
+      markUnverifiable(packet, "valid agreement fee in basis points is required");
+    } else if (byKind.some(({ kind }) => !matchesPosting(
+      entries.filter(entry => entry.kind === kind), expected, kind === "REVERSAL"
+    ))) {
+      packet.evidence.ledger.status = "MISMATCH";
+      return mismatch(packet, "ledger", "merchant and fee postings do not match the agreement");
     }
     if (!invariant.amountRepresented) {
       packet.evidence.ledger.status = "MISMATCH";
